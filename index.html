@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BioTrainer EF: Biomembranen, Proteine, Diffusion &amp; Osmose</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASIS-STYLING (Optimiert für iPad Safari & Desktop)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary: #0f4c81;
+      --primary-dark: #0a365c;
+      --primary-soft: #e0f2fe;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.09);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       HEADER & LEVEL-FORTSCHRITTSLEISTE
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .app-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 0.88rem;
+      color: #bae6fd;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .btn-reset-all {
+      appearance: none;
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid rgba(254, 202, 202, 0.45);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 34px;
+    }
+
+    .btn-reset-all:hover {
+      background: rgba(220, 38, 38, 0.45);
+    }
+
+    .progress-bar-container {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: 10px 16px 12px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .progress-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .global-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--primary));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .level-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .level-nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .level-nav {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .level-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .level-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .level-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 76, 129, 0.25);
+    }
+
+    .level-btn.completed:not(.active) {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: #065f46;
+    }
+
+    .level-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+      background: #e2e8f0;
+    }
+
+    /* ==========================================================================
+       HAUPTCONTAINER & KARTEN-STRUKTUR
+       ========================================================================== */
+    .main-container {
+      max-width: 1200px;
+      margin: 20px auto 48px auto;
+      padding: 0 16px;
+    }
+
+    .level-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .level-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .level-hero {
+      border-left: 5px solid var(--primary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .level-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    .level-title {
+      margin: 0 0 6px 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .level-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .status-chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .chip-open {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .chip-done {
+      background: var(--teal-soft);
+      color: #065f46;
+    }
+
+    h3.sec-title {
+      margin: 0 0 12px 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2, .grid-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       INTERAKTIVE SVG-CONTAINER & HOTSPOTS
+       ========================================================================== */
+    .svg-box {
+      background: var(--bg-subtle);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hotspot-node {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .hotspot-node:hover {
+      opacity: 0.88;
+    }
+
+    .info-callout {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+
+    .info-callout strong {
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       OPERATOREN- & FORMULIERUNGSHILFE-BOX
+       ========================================================================== */
+    .operator-box {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-left: 5px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .operator-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+
+    .operator-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .operator-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .op-card {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .op-card-title {
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+
+    .sentence-starter {
+      display: block;
+      background: #f8fafc;
+      border-left: 3px solid var(--teal);
+      padding: 6px 9px;
+      margin-top: 6px;
+      font-style: italic;
+      color: #1e293b;
+      font-size: 0.86rem;
+    }
+
+    /* ==========================================================================
+       INTERAKTIVE TRAINER & GATEKEEPER-QUIZ
+       ========================================================================== */
+    .trainer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    .trainer-row label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    select.bio-select {
+      appearance: auto;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      min-height: 40px;
+      min-width: 210px;
+      cursor: pointer;
+    }
+
+    select.bio-select.correct {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: #065f46;
+    }
+
+    select.bio-select.wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 44px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn-teal:hover {
+      background: #0f766e;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-choice {
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .btn-choice.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Gatekeeper Quiz */
+    .quiz-card {
+      border: 2px solid var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .quiz-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-question-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 12px 0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      min-height: 46px;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .quiz-opt-btn.opt-correct {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.opt-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-ok {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      color: #065f46;
+    }
+
+    .feedback-err {
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: #991b1b;
+    }
+
+    /* Tabellen & Datensätze */
+    table.bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 10px 0;
+    }
+
+    table.bio-table th, table.bio-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    table.bio-table thead th {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    table.bio-table tbody tr:nth-child(even) {
+      background: var(--bg-subtle);
+    }
+
+    /* Modal / Message-Box statt alert() */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 8px 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .modal-text {
+      margin: 0 0 18px 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Zertifikat in Level 5 */
+    .certificate-box {
+      display: none;
+      background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
+      border: 2.5px solid var(--teal);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .certificate-box.unlocked {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KOPFZEILE -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="app-title">BioTrainer EF: Biomembranen, Proteine &amp; Stofftransport</h1>
+        <p class="app-subtitle">Interaktive Klausurvorbereitung • Wissen aufbauen, Operatoren trainieren, Level freischalten</p>
+      </div>
+      <div class="header-actions">
+        <span class="badge-pill" id="global-score-badge">Fortschritt: 0 / 5 Level</span>
+        <button class="btn-reset-all" id="btn-open-reset">Fortschritt zurücksetzen</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FORTSCHRITTSLEISTE & LEVEL-NAVIGATION -->
+  <div class="progress-bar-container">
+    <div class="progress-inner">
+      <div class="global-progress-row">
+        <span>Gesamtfortschritt bis zur Klausurreife</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="global-progress-fill"></div>
+        </div>
+        <span id="global-pct-text">0 %</span>
+      </div>
+      <nav class="level-nav" id="level-nav" aria-label="Kapitel-Navigation">
+        <button class="level-btn active" data-lvl="1" id="nav-lvl-1">1. Bausteine &amp; Mosaik</button>
+        <button class="level-btn" data-lvl="2" id="nav-lvl-2" disabled>🔒 2. Doppelschicht &amp; Barriere</button>
+        <button class="level-btn" data-lvl="3" id="nav-lvl-3" disabled>🔒 3. Diffusion &amp; Osmose</button>
+        <button class="level-btn" data-lvl="4" id="nav-lvl-4" disabled>🔒 4. Proteine &amp; Mutationen</button>
+        <button class="level-btn" data-lvl="5" id="nav-lvl-5" disabled>🔒 5. Klausur-Generalprobe</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main-container">
+
+    <!-- ========================================================================
+         LEVEL 1: MOLEKULARE BAUSTEINE & FLÜSSIG-MOSAIK-MODELL
+         ======================================================================== -->
+    <section class="level-panel active" id="panel-lvl-1">
+      <div class="card level-hero">
+        <div>
+          <div class="level-tag">Level 1 von 5 • Grundlagen &amp; Fachsprache</div>
+          <h2 class="level-title">Molekulare Bausteine &amp; Flüssig-Mosaik-Modell</h2>
+          <p class="level-desc">Erkunde den Aufbau eines Phospholipids sowie der gesamten Biomembran und trainiere die Klausur-Operatoren <strong>Beschriften</strong> und <strong>Beschreiben</strong>.</p>
+        </div>
+        <span class="status-chip chip-open" id="chip-lvl-1">In Bearbeitung</span>
+      </div>
+
+      <!-- Interaktive Grafik 1: Phospholipid -->
+      <div class="card">
+        <h3 class="sec-title">1.1 Interaktive Grafik: Aufbau eines Phospholipids (Klicke auf die Bereiche!)</h3>
+        <div class="grid-2">
+          <div class="svg-box">
+            <svg viewBox="0 0 460 330" aria-label="Phospholipid Strukturschema und Kalottenmodell">
+              <!-- Hydrophiler Kopfbereich -->
+              <rect x="25" y="15" width="195" height="145" rx="14" fill="#e0f2fe" stroke="#0f4c81" stroke-width="2" class="hotspot-node" data-pl="kopf" />
+              <text x="122" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f4c81">Hydrophiler Kopfbereich</text>
+
+              <!-- Cholin -->
+              <g class="hotspot-node" data-pl="cholin">
+                <rect x="52" y="42" width="140" height="30" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" />
+                <text x="122" y="61" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">−CH₂−CH₂−N⁺(CH₃)₃</text>
+              </g>
+
+              <!-- Phosphat -->
+              <g class="hotspot-node" data-pl="phosphat">
+                <circle cx="122" cy="96" r="20" fill="#fef08a" stroke="#d97706" stroke-width="2" />
+                <text x="122" y="100" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">PO₄⁻</text>
+              </g>
+
+              <!-- Glycerin -->
+              <g class="hotspot-node" data-pl="glycerin">
+                <rect x="48" y="122" width="148" height="28" rx="7" fill="#cbd5e1" stroke="#475569" stroke-width="1.5" />
+                <text x="122" y="140" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">CH₂ − CH − CH₂</text>
+              </g>
+
+              <!-- Hydrophober Schwanzbereich -->
+              <rect x="25" y="166" width="195" height="145" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2" class="hotspot-node" data-pl="schwanz" />
+              <text x="122" y="302" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">Hydrophober Schwanzbereich</text>
+
+              <!-- Gesättigte Fettsäure -->
+              <g class="hotspot-node" data-pl="gesaettigt">
+                <polyline points="82,150 82,175 74,185 90,195 74,205 90,215 74,225 90,235 74,245 90,255 74,265 90,275 82,285" fill="none" stroke="#b45309" stroke-width="3.5" stroke-linecap="round" />
+                <text x="53" y="225" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">gesättigt</text>
+              </g>
+
+              <!-- Ungesättigte Fettsäure mit Knick -->
+              <g class="hotspot-node" data-pl="ungesaettigt">
+                <polyline points="145,150 145,175 137,185 153,195 137,205 153,215 145,222 162,235 156,248 174,256 168,269 184,278" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="152" cy="227" r="4" fill="#dc2626" />
+                <text x="184" y="218" text-anchor="middle" font-size="10" font-weight="bold" fill="#991b1b">Knick (C=C)</text>
+              </g>
+
+              <!-- Rechts: Vereinfachtes Kalotten-/Symbolmodell -->
+              <g class="hotspot-node" data-pl="amphiphil">
+                <rect x="255" y="15" width="180" height="296" rx="14" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" />
+                <text x="345" y="36" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f4c81">Symbolmodell (amphiphil)</text>
+                <circle cx="345" cy="95" r="34" fill="#0284c7" stroke="#0f4c81" stroke-width="3" />
+                <text x="345" y="99" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">hydrophil</text>
+                <path d="M 332 128 L 332 265" stroke="#eab308" stroke-width="11" stroke-linecap="round" />
+                <path d="M 358 128 L 358 195 L 385 262" stroke="#eab308" stroke-width="11" stroke-linecap="round" fill="none" />
+                <text x="345" y="294" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">Klick: Begriff „amphiphil“</text>
+              </g>
+            </svg>
+          </div>
+          <div class="info-callout" id="pl-detail-box">
+            <strong>Klick-Erkundung aktiv:</strong> Tippe links auf einen Baustein des Phospholipids (z. B. <em>Cholin, Phosphat, Glycerin, gesättigte/ungesättigte Fettsäure</em> oder das <em>Symbolmodell</em>), um die chemische Erklärung anzuzeigen.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktive Grafik 2: Flüssig-Mosaik-Modell -->
+      <div class="card">
+        <h3 class="sec-title">1.2 Interaktive Grafik: Flüssig-Mosaik-Modell der Biomembran</h3>
+        <div class="grid-2">
+          <div class="svg-box">
+            <svg viewBox="0 0 500 310" aria-label="Flüssig-Mosaik-Modell einer Biomembran">
+              <!-- Extrazellulärer Raum -->
+              <rect x="10" y="10" width="480" height="90" rx="10" fill="#f0f9ff" />
+              <text x="24" y="30" font-size="11" font-weight="bold" fill="#0f4c81">Extrazellulärer Raum (wässrig)</text>
+
+              <!-- Cytoplasma -->
+              <rect x="10" y="190" width="480" height="110" rx="10" fill="#fefce8" />
+              <text x="24" y="290" font-size="11" font-weight="bold" fill="#854d0e">Cytoplasma (wässrig)</text>
+
+              <!-- Phospholipid-Doppelschicht -->
+              <g class="hotspot-node" data-fm="doppelschicht">
+                <rect x="20" y="102" width="460" height="86" fill="#fef9c3" opacity="0.7" />
+                <!-- Obere & untere Köpfe -->
+                <g fill="#0284c7" stroke="#0f4c81" stroke-width="1.2">
+                  <circle cx="35" cy="105" r="8"/><circle cx="53" cy="105" r="8"/><circle cx="71" cy="105" r="8"/><circle cx="89" cy="105" r="8"/>
+                  <circle cx="165" cy="105" r="8"/><circle cx="183" cy="105" r="8"/><circle cx="201" cy="105" r="8"/><circle cx="219" cy="105" r="8"/><circle cx="237" cy="105" r="8"/>
+                  <circle cx="345" cy="105" r="8"/><circle cx="363" cy="105" r="8"/><circle cx="381" cy="105" r="8"/><circle cx="399" cy="105" r="8"/><circle cx="417" cy="105" r="8"/><circle cx="435" cy="105" r="8"/><circle cx="453" cy="105" r="8"/>
+
+                  <circle cx="35" cy="185" r="8"/><circle cx="53" cy="185" r="8"/><circle cx="71" cy="185" r="8"/><circle cx="89" cy="185" r="8"/>
+                  <circle cx="165" cy="185" r="8"/><circle cx="183" cy="185" r="8"/><circle cx="201" cy="185" r="8"/><circle cx="219" cy="185" r="8"/><circle cx="237" cy="185" r="8"/>
+                  <circle cx="345" cy="185" r="8"/><circle cx="363" cy="185" r="8"/><circle cx="381" cy="185" r="8"/><circle cx="399" cy="185" r="8"/><circle cx="417" cy="185" r="8"/><circle cx="435" cy="185" r="8"/><circle cx="453" cy="185" r="8"/>
+                </g>
+                <!-- Fettsäureschwänze -->
+                <g stroke="#eab308" stroke-width="2">
+                  <line x1="35" y1="113" x2="35" y2="142"/><line x1="53" y1="113" x2="53" y2="142"/><line x1="71" y1="113" x2="71" y2="142"/><line x1="89" y1="113" x2="89" y2="142"/>
+                  <line x1="165" y1="113" x2="165" y2="142"/><line x1="183" y1="113" x2="183" y2="142"/><line x1="201" y1="113" x2="201" y2="142"/><line x1="219" y1="113" x2="219" y2="142"/><line x1="237" y1="113" x2="237" y2="142"/>
+                  <line x1="345" y1="113" x2="345" y2="142"/><line x1="363" y1="113" x2="363" y2="142"/><line x1="381" y1="113" x2="381" y2="142"/><line x1="399" y1="113" x2="399" y2="142"/><line x1="417" y1="113" x2="417" y2="142"/><line x1="435" y1="113" x2="435" y2="142"/><line x1="453" y1="113" x2="453" y2="142"/>
+
+                  <line x1="35" y1="148" x2="35" y2="177"/><line x1="53" y1="148" x2="53" y2="177"/><line x1="71" y1="148" x2="71" y2="177"/><line x1="89" y1="148" x2="89" y2="177"/>
+                  <line x1="165" y1="148" x2="165" y2="177"/><line x1="183" y1="148" x2="183" y2="177"/><line x1="201" y1="148" x2="201" y2="177"/><line x1="219" y1="148" x2="219" y2="177"/><line x1="237" y1="148" x2="237" y2="177"/>
+                  <line x1="345" y1="148" x2="345" y2="177"/><line x1="363" y1="148" x2="363" y2="177"/><line x1="381" y1="148" x2="381" y2="177"/><line x1="399" y1="148" x2="399" y2="177"/><line x1="417" y1="148" x2="417" y2="177"/><line x1="435" y1="148" x2="435" y2="177"/><line x1="453" y1="148" x2="453" y2="177"/>
+                </g>
+              </g>
+
+              <!-- Cholesterin -->
+              <g class="hotspot-node" data-fm="cholesterin">
+                <polygon points="183,115 190,124 187,138 179,138 176,124" fill="#f97316" stroke="#9a3412" stroke-width="1.5" />
+                <polygon points="399,152 406,161 403,175 395,175 392,161" fill="#f97316" stroke="#9a3412" stroke-width="1.5" />
+              </g>
+
+              <!-- Integrales Membranprotein -->
+              <g class="hotspot-node" data-fm="integral">
+                <rect x="104" y="88" width="46" height="114" rx="18" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5" />
+                <text x="127" y="149" text-anchor="middle" font-size="10" font-weight="bold" fill="#7c2d12">Integral</text>
+              </g>
+
+              <!-- Glykoprotein (Kohlenhydratkette) -->
+              <g class="hotspot-node" data-fm="glyko">
+                <polyline points="127,88 127,66 112,50 112,35" fill="none" stroke="#0d9488" stroke-width="3" />
+                <polyline points="127,66 144,52 158,52" fill="none" stroke="#0d9488" stroke-width="3" />
+                <polygon points="112,28 118,33 115,40 109,40 106,33" fill="#14b8a6" stroke="#0f766e" stroke-width="1.2" />
+                <polygon points="163,46 169,51 166,58 160,58 157,51" fill="#14b8a6" stroke="#0f766e" stroke-width="1.2" />
+              </g>
+
+              <!-- Kanal-/Tunnelprotein -->
+              <g class="hotspot-node" data-fm="kanal">
+                <rect x="255" y="88" width="26" height="114" rx="10" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5" />
+                <rect x="303" y="88" width="26" height="114" rx="10" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5" />
+                <rect x="282" y="92" width="20" height="106" fill="#bae6fd" opacity="0.85" />
+                <line x1="292" y1="80" x2="292" y2="210" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3" />
+              </g>
+
+              <!-- Peripheres Membranprotein -->
+              <g class="hotspot-node" data-fm="peripher">
+                <ellipse cx="215" cy="204" rx="32" ry="13" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+                <text x="215" y="208" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#78350f">Peripher</text>
+              </g>
+
+              <!-- Cytoskelett -->
+              <g class="hotspot-node" data-fm="cytoskelett">
+                <path d="M 35 235 Q 140 215, 250 242 T 465 232" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round" />
+                <path d="M 60 262 Q 190 245, 310 265 T 450 255" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round" />
+                <text x="365" y="275" font-size="10.5" font-weight="bold" fill="#334155">Cytoskelett</text>
+              </g>
+            </svg>
+          </div>
+          <div class="info-callout" id="fm-detail-box">
+            <strong>Klick-Erkundung aktiv:</strong> Tippe im Flüssig-Mosaik-Modell auf die <em>Phospholipid-Doppelschicht, integrale/periphere Proteine, das Kanalprotein, die Kohlenhydratkette (Glykoprotein), Cholesterin</em> oder das <em>Cytoskelett</em>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Operatoren- & Formulierungshilfe -->
+      <div class="operator-box">
+        <div class="operator-header">✍️ Operatoren- &amp; Formulierungshilfe: „Beschriften“ &amp; „Beschreiben“</div>
+        <div class="operator-grid">
+          <div class="op-card">
+            <div class="op-card-title">Operator „Beschriften“</div>
+            <p style="margin:0;">Verwende exakte Fachbegriffe statt Alltagswörter (z. B. <em>ungesättigte Fettsäure</em> statt „geknicktes Beinchen“, <em>Glykoprotein</em> statt „Antenne“). Prüfe genau, ob übergeordnete Molekülbereiche (hydrophiler/hydrophober Bereich) <strong>und</strong> Einzelbausteine gefordert sind!</p>
+          </div>
+          <div class="op-card">
+            <div class="op-card-title">Operator „Beschreiben“ (Flüssig-Mosaik-Modell)</div>
+            <p style="margin:0;">Strukturiere deine Beschreibung räumlich (vom Grundgerüst zu den eingelagerten Bestandteilen, von außen nach innen):</p>
+            <span class="sentence-starter">„Das Grundgerüst der Biomembran bildet eine Phospholipid-Doppelschicht, in der die Proteine mosaikartig verteilt sind. Während integrale Proteine tief in die Lipidschicht eintauchen oder sie komplett durchspannen, liegen periphere Proteine nur locker auf...“</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiver Beschriftungs-Trainer -->
+      <div class="card">
+        <h3 class="sec-title">1.3 Interaktiver Beschriftungs-Trainer (Pflichtübung zum Freischalten)</h3>
+        <p style="margin-top:0; font-size:0.92rem; color:var(--text-muted);">Ordne jedem Merkmal den korrekten biologischen Fachbegriff zu:</p>
+        <div id="lvl1-trainer-list"></div>
+        <div style="margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-check-lvl1-trainer">Zuordnung überprüfen</button>
+          <span id="lvl1-trainer-msg" style="font-weight:700; font-size:0.9rem;"></span>
+        </div>
+      </div>
+
+      <!-- Gatekeeper-Quiz Level 1 -->
+      <div class="card quiz-card" id="quiz-container-1"></div>
+    </section>
+
+    <!-- ========================================================================
+         LEVEL 2: SELBSTORGANISATION, EIGENSCHAFTEN & SELEKTIVE PERMEABILITÄT
+         ======================================================================== -->
+    <section class="level-panel" id="panel-lvl-2">
+      <div class="card level-hero">
+        <div>
+          <div class="level-tag">Level 2 von 5 • Struktur-Eigenschafts-Beziehung</div>
+          <h2 class="level-title">Selbstorganisation, Membraneigenschaften &amp; Selektive Permeabilität</h2>
+          <p class="level-desc">Verstehe, warum sich Phospholipide spontan zu einer Doppelschicht zusammenlagern und welche Stoffe diese Barriere passieren können.</p>
+        </div>
+        <span class="status-chip chip-open" id="chip-lvl-2">In Bearbeitung</span>
+      </div>
+
+      <!-- Teil 2.1: Spontane Anordnung & Eigenschaften -->
+      <div class="card">
+        <h3 class="sec-title">2.1 Spontane Doppelschichtbildung &amp; resultierende Membraneigenschaften</h3>
+        <div class="grid-equal">
+          <div class="svg-box">
+            <svg viewBox="0 0 420 250" aria-label="Spontane Bildung der Lipiddoppelschicht in Wasser">
+              <rect x="10" y="10" width="400" height="230" rx="12" fill="#e0f2fe" />
+              <text x="210" y="32" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f4c81">Wässriges Milieu (außen &amp; innen)</text>
+
+              <!-- Lipiddoppelschicht -->
+              <rect x="30" y="88" width="360" height="74" rx="12" fill="#fef9c3" stroke="#eab308" stroke-width="1.5" />
+              <g fill="#0284c7" stroke="#0f4c81" stroke-width="1.3">
+                <circle cx="55" cy="88" r="9"/><circle cx="80" cy="88" r="9"/><circle cx="105" cy="88" r="9"/><circle cx="130" cy="88" r="9"/>
+                <circle cx="155" cy="88" r="9"/><circle cx="180" cy="88" r="9"/><circle cx="205" cy="88" r="9"/><circle cx="230" cy="88" r="9"/>
+                <circle cx="255" cy="88" r="9"/><circle cx="280" cy="88" r="9"/><circle cx="305" cy="88" r="9"/><circle cx="330" cy="88" r="9"/><circle cx="355" cy="88" r="9"/>
+
+                <circle cx="55" cy="162" r="9"/><circle cx="80" cy="162" r="9"/><circle cx="105" cy="162" r="9"/><circle cx="130" cy="162" r="9"/>
+                <circle cx="155" cy="162" r="9"/><circle cx="180" cy="162" r="9"/><circle cx="205" cy="162" r="9"/><circle cx="230" cy="162" r="9"/>
+                <circle cx="255" cy="162" r="9"/><circle cx="280" cy="162" r="9"/><circle cx="305" cy="162" r="9"/><circle cx="330" cy="162" r="9"/><circle cx="355" cy="162" r="9"/>
+              </g>
+              <g stroke="#d97706" stroke-width="2.2">
+                <line x1="55" y1="97" x2="55" y2="122"/><line x1="80" y1="97" x2="80" y2="122"/><line x1="105" y1="97" x2="105" y2="122"/>
+                <line x1="130" y1="97" x2="130" y2="122"/><line x1="155" y1="97" x2="155" y2="122"/><line x1="180" y1="97" x2="180" y2="122"/>
+                <line x1="205" y1="97" x2="205" y2="122"/><line x1="230" y1="97" x2="230" y2="122"/><line x1="255" y1="97" x2="255" y2="122"/>
+                <line x1="280" y1="97" x2="280" y2="122"/><line x1="305" y1="97" x2="305" y2="122"/><line x1="330" y1="97" x2="330" y2="122"/><line x1="355" y1="97" x2="355" y2="122"/>
+
+                <line x1="55" y1="128" x2="55" y2="153"/><line x1="80" y1="128" x2="80" y2="153"/><line x1="105" y1="128" x2="105" y2="153"/>
+                <line x1="130" y1="128" x2="130" y2="153"/><line x1="155" y1="128" x2="155" y2="153"/><line x1="180" y1="128" x2="180" y2="153"/>
+                <line x1="205" y1="128" x2="205" y2="153"/><line x1="230" y1="128" x2="230" y2="153"/><line x1="255" y1="128" x2="255" y2="153"/>
+                <line x1="280" y1="128" x2="280" y2="153"/><line x1="305" y1="128" x2="305" y2="153"/><line x1="330" y1="128" x2="330" y2="153"/><line x1="355" y1="128" x2="355" y2="153"/>
+              </g>
+              <text x="210" y="130" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#78350f">Hydrophobes Inneres (Van-der-Waals-Kräfte)</text>
+              <text x="210" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">H-Brücken &amp; Ionen-Dipol-WW mit Wasser</text>
+              <text x="210" y="192" text-anchor="middle" font-size="10" font-weight="bold" fill="#0369a1">H-Brücken &amp; Ionen-Dipol-WW mit Wasser</text>
+              <text x="210" y="222" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46">↔ Laterale Diffusion (keine kovalenten Bindungen!)</text>
+            </svg>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; font-size:0.92rem;">
+            <div class="info-callout">
+              <strong>Spontane Selbstorganisation:</strong> Aufgrund des <em>amphiphilen</em> Baus richten sich die polaren Köpfe energetisch günstig zu den Wassermolekülen aus (Wasserstoffbrücken), während die unpolaren Fettsäureschwänze dem Wasser ausweichen und sich im Inneren zusammenlagern (<em>hydrophober Effekt</em>).
+            </div>
+            <div style="background:var(--bg-subtle); border:1px solid #e2e8f0; border-radius:var(--radius-sm); padding:10px 12px;">
+              <strong>1. Stabilität:</strong> Zwischen den Fettsäureschwänzen wirken <em>hydrophobe Wechselwirkungen / Van-der-Waals-Kräfte</em>. Ein Aufreißen würde unpolare Ketten in Wasser bringen (energetisch ungünstig) → Selbstheilung!<br>
+              <strong>2. Flexibilität / Fluidität:</strong> Zwischen benachbarten Phospholipiden bestehen <strong>keine kovalenten Bindungen</strong>. Sie können sich seitlich bewegen (<em>laterale Diffusion</em>). Ungesättigte Fettsäuren (Knick) verhindern ein Verklumpen; <em>Cholesterin</em> puffert die Fluidität.<br>
+              <strong>3. Selektive Permeabilität:</strong> Der unpolare Kern blockiert geladene und große polare Teilchen, lässt aber kleine unpolare Stoffe durch.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teil 2.2: Qualitativer Permeabilitäts-Explorer -->
+      <div class="card">
+        <h3 class="sec-title">2.2 Interaktiver Permeabilitäts-Explorer (Qualitativer Stoffvergleich)</h3>
+        <p style="margin-top:0; font-size:0.92rem; color:var(--text-muted);">Wähle eine Stoffklasse aus und untersuche, wie leicht sie eine <strong>reine Phospholipid-Doppelschicht</strong> (ohne Transportproteine) durchquert:</p>
+        <div class="btn-group" id="perm-btn-group">
+          <button class="btn-choice active" data-perm="gas">Kleine unpolare Gase (z. B. O₂, CO₂)</button>
+          <button class="btn-choice" data-perm="water">Sehr kleine polare Dipole (Wasser, H₂O)</button>
+          <button class="btn-choice" data-perm="sugar">Große polare Moleküle (z. B. Glucose, Saccharose)</button>
+          <button class="btn-choice" data-perm="ions">Geladene Teilchen (z. B. Na⁺, Cl⁻)</button>
+        </div>
+        <div class="info-callout" id="perm-explorer-out" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Operatoren- & Formulierungshilfe: Erklären -->
+      <div class="operator-box">
+        <div class="operator-header">✍️ Operatoren- &amp; Formulierungshilfe: „Erklären“ (Ursache-Wirkungs-Kette)</div>
+        <p style="margin:0; font-size:0.9rem;">Beim Operator <strong>„Erklären“</strong> reicht es nicht, ein Phänomen nur zu beschreiben! Du musst immer eine lückenlose <strong>Kausalkette</strong> vom molekularen Bau zu den Wechselwirkungen und schließlich zur beobachteten Eigenschaft aufbauen:</p>
+        <div class="operator-grid">
+          <div class="op-card">
+            <div class="op-card-title">Schritt 1 &amp; 2: Molekülbau → Wechselwirkungen</div>
+            <span class="sentence-starter">„Phospholipide sind amphiphil aufgebaut: Sie besitzen einen elektrisch geladenen, polaren Kopf (Cholin, Phosphat, Glycerin) und zwei unpolare Fettsäureschwänze. In wässriger Umgebung bilden die Köpfe Wasserstoffbrücken zu Wassermolekülen aus, während...“</span>
+          </div>
+          <div class="op-card">
+            <div class="op-card-title">Schritt 3: Wechselwirkungen → Membraneigenschaft</div>
+            <span class="sentence-starter">„Da zwischen den einzelnen Phospholipiden keine kovalenten Bindungen, sondern nur schwache Van-der-Waals-Kräfte wirken, bleiben die Moleküle seitlich beweglich, was die Fluidität der Membran erklärt.“</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gatekeeper-Quiz Level 2 -->
+      <div class="card quiz-card" id="quiz-container-2"></div>
+    </section>
+
+    <!-- ========================================================================
+         LEVEL 3: DIFFUSION, OSMOSE & ZELLVERHALTEN
+         ======================================================================== -->
+    <section class="level-panel" id="panel-lvl-3">
+      <div class="card level-hero">
+        <div>
+          <div class="level-tag">Level 3 von 5 • Transportprozesse &amp; Zellbiologie</div>
+          <h2 class="level-title">Diffusion, Osmose &amp; Verhalten von Tier- und Pflanzenzellen</h2>
+          <p class="level-desc">Grenze einfache Diffusion, erleichterte Diffusion und Osmose sauber ab und trainiere die Auswertung von Volumen-Zeit-Diagrammen.</p>
+        </div>
+        <span class="status-chip chip-open" id="chip-lvl-3">In Bearbeitung</span>
+      </div>
+
+      <!-- Interaktive Gegenüberstellung: Zellverhalten -->
+      <div class="card">
+        <h3 class="sec-title">3.1 Interaktive Zell-Simulation: Tierische Zelle vs. Pflanzenzelle</h3>
+        <div class="grid-2">
+          <div>
+            <div class="btn-group" style="margin-bottom:10px;">
+              <button class="btn-choice active" id="btn-z3-animal">Tierische Zelle (z. B. Erythrozyt)</button>
+              <button class="btn-choice" id="btn-z3-plant">Pflanzenzelle (z. B. rote Zwiebel)</button>
+            </div>
+            <div class="btn-group" style="margin-bottom:12px;">
+              <button class="btn-choice" id="btn-z3-hypo">Hypotonisch (dest. Wasser)</button>
+              <button class="btn-choice active" id="btn-z3-iso">Isotonisch (Gleichgewicht)</button>
+              <button class="btn-choice" id="btn-z3-hyper">Hypertonisch (Salzlösung)</button>
+            </div>
+            <div class="svg-box">
+              <canvas id="canvas-lvl3" width="440" height="260"></canvas>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="info-callout" id="lvl3-cell-explain"></div>
+            <div style="background:var(--bg-subtle); border:1px solid #e2e8f0; border-radius:var(--radius-sm); padding:12px; font-size:0.88rem;">
+              <strong>Wichtige Abgrenzung der Transportprozesse:</strong>
+              <ul style="margin:6px 0 0 0; padding-left:18px;">
+                <li><strong>Einfache Diffusion:</strong> Passiver Teilchenstrom entlang des Konzentrationsgradienten <em>direkt</em> durch die Lipiddoppelschicht (z. B. O₂, geringfügig H₂O).</li>
+                <li><strong>Erleichterte Diffusion:</strong> Passiver Teilchenstrom entlang des Konzentrationsgradienten <em>mithilfe spezifischer Kanal- oder Carrierproteine</em> (hohe Durchflussrate).</li>
+                <li><strong>Osmose:</strong> Gerichtete Diffusion von <strong>Wasser</strong> durch eine selektiv permeable Membran vom Ort niedrigerer Teilchenkonzentration (= mehr freies Wasser) zum Ort höherer Teilchenkonzentration.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operatoren- & Formulierungshilfe: Diagramme beschreiben & erklären -->
+      <div class="operator-box">
+        <div class="operator-header">✍️ Operatoren- &amp; Formulierungshilfe: Messkurven „Beschreiben“ &amp; auf Teilchenebene „Erklären“</div>
+        <div class="operator-grid">
+          <div class="op-card">
+            <div class="op-card-title">1. Messkurven sauber „Beschreiben“</div>
+            <p style="margin:0;">Nenne immer <strong>Startwert (t = 0)</strong>, <strong>Verlauf/Steigung</strong> (linear, steil, flach) und <strong>Endwert bzw. Abbruch</strong> mit konkreten Zahlen und Einheiten!</p>
+            <span class="sentence-starter">„Zu Versuchsbeginn (t = 0 min) beträgt das relative Zellvolumen in beiden Ansätzen 100 %. Während das Volumen in Ansatz A bis t = 4 min nur flach und gleichmäßig auf 106 % ansteigt, nimmt es in Ansatz B steil auf 145 % bei t = 2,5 min zu, wo die Kurve durch das Platzen der Zellen abbricht.“</span>
+          </div>
+          <div class="op-card">
+            <div class="op-card-title">2. Pflichtbegriffe beim „Erklären“ verknüpfen</div>
+            <p style="margin:0;">Vermeide Alltagssprache („Salz zieht Wasser an“). Nutze diese 4 Pflichtbegriffe in einer logischen Kette:</p>
+            <span class="sentence-starter">„Das destillierte Wasser ist gegenüber dem Zellinneren <strong>hypotonisch</strong>. Dadurch besteht ein steiler <strong>Konzentrationsgradient</strong> für frei bewegliche Wassermoleküle, sodass Wasser durch <strong>Osmose</strong> netto in die Zelle strömt. Ohne Wasserkanäle geschieht dies nur langsam über <strong>einfache Diffusion</strong> durch Lücken in der Lipiddoppelschicht...“</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiver Satzbau-Trainer Level 3 -->
+      <div class="card">
+        <h3 class="sec-title">3.2 Lückentext-Trainer: Fachsprachlich präzise argumentieren (Pflichtübung)</h3>
+        <p style="margin-top:0; font-size:0.92rem; color:var(--text-muted);">Vervollständige den klausurtauglichen Erklärungstext mit den passenden Fachbegriffen:</p>
+        <div id="lvl3-cloze-container" style="line-height:2.1; font-size:0.95rem; background:var(--bg-subtle); padding:14px; border-radius:var(--radius-sm); border:1px solid #e2e8f0;">
+          Überführt man rote Blutkörperchen aus einer isotonischen Lösung in reines Wasser, ist das Außenmedium
+          <select class="bio-select" data-c3="0" style="min-width:150px;"><option value="">-- wählen --</option><option value="hypotonisch">hypotonisch</option><option value="hypertonisch">hypertonisch</option><option value="amphiphil">amphiphil</option></select>.
+          Da außen eine höhere Konzentration frei beweglicher Wassermoleküle vorliegt als im Cytoplasma, besteht ein
+          <select class="bio-select" data-c3="1" style="min-width:180px;"><option value="">-- wählen --</option><option value="Konzentrationsgradient">Konzentrationsgradient</option><option value="Turgor">Turgor</option><option value="Wanddruck">Wanddruck</option></select>.
+          Aufgrund der ungerichteten Eigenbewegung diffundiert Wasser durch
+          <select class="bio-select" data-c3="2" style="min-width:140px;"><option value="">-- wählen --</option><option value="Osmose">Osmose</option><option value="Plasmolyse">Plasmolyse</option><option value="Hydrathülle">Hydrathülle</option></select>
+          netto in die Zelle. Da tierischen Zellen eine stabilisierende
+          <select class="bio-select" data-c3="3" style="min-width:140px;"><option value="">-- wählen --</option><option value="Zellwand">Zellwand</option><option value="Glykokalyx">Glykokalyx</option><option value="Vakuole">Vakuole</option></select>
+          fehlt, steigt der Innendruck so stark an, dass die Membran schließlich zerreißt (<select class="bio-select" data-c3="4" style="min-width:130px;"><option value="">-- wählen --</option><option value="Lyse">Lyse</option><option value="Deplasmolyse">Deplasmolyse</option><option value="Fluidität">Fluidität</option></select>).
+        </div>
+        <div style="margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-check-lvl3-cloze">Lückentext prüfen</button>
+          <span id="lvl3-cloze-msg" style="font-weight:700; font-size:0.9rem;"></span>
+        </div>
+      </div>
+
+      <!-- Gatekeeper-Quiz Level 3 -->
+      <div class="card quiz-card" id="quiz-container-3"></div>
+    </section>
+
+    <!-- ========================================================================
+         LEVEL 4: PROTEINSTRUKTUR, AMINOSÄURERESTE & PUNKTMUTATIONEN
+         ======================================================================== -->
+    <section class="level-panel" id="panel-lvl-4">
+      <div class="card level-hero">
+        <div>
+          <div class="level-tag">Level 4 von 5 • Molekulare Genetik &amp; Proteinfunktion</div>
+          <h2 class="level-title">Proteinstruktur, Aminosäurereste &amp; Punktmutationen</h2>
+          <p class="level-desc">Analysiere am Beispiel eines fiktiven <strong>Zucker-/Glycerinkanals (Glp-Kanal)</strong>, wie Aminosäurereste das Protein verankern und wie Mutationen die Pore verändern.</p>
+        </div>
+        <span class="status-chip chip-open" id="chip-lvl-4">In Bearbeitung</span>
+      </div>
+
+      <!-- Interaktiver Mutations-Simulator (Analog-Beispiel: Glp-Kanal, KEIN Aquaporin-1!) -->
+      <div class="card">
+        <h3 class="sec-title">4.1 Interaktiver Mutations-Simulator: Der bakterielle Glycerin-Kanal (Glp-Kanal)</h3>
+        <p style="margin-top:0; font-size:0.92rem; color:var(--text-muted);">Untersuche den Wildtyp des Glp-Kanals (mit <strong>Asparagin</strong> an der Poren-Engstelle) und simuliere drei verschiedene Punktmutationen:</p>
+
+        <div class="btn-group" style="margin-bottom:14px;" id="mut-btn-group">
+          <button class="btn-choice active" data-mut="wt">Wildtyp (Asparagin, Asn)</button>
+          <button class="btn-choice" data-mut="mut1">Mutante 1: Asn → Glutamin (Gln)</button>
+          <button class="btn-choice" data-mut="mut2">Mutante 2: Asn → Phenylalanin (Phe)</button>
+          <button class="btn-choice" data-mut="mut3">Mutante 3: Außen Valin → Lysin (Lys)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="svg-box">
+            <svg viewBox="0 0 460 270" id="svg-mut-sim" aria-label="Querschnitt durch den Glp-Kanal">
+              <!-- Membran -->
+              <rect x="10" y="75" width="440" height="120" fill="#fef9c3" stroke="#eab308" stroke-width="1.5" />
+              <text x="230" y="25" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f4c81">Extrazellulärraum (Substrat: Glycerin)</text>
+              <text x="230" y="255" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f4c81">Cytoplasma</text>
+
+              <!-- Protein-Untereinheiten (werden per JS dynamisch angepasst) -->
+              <g id="mut-protein-group"></g>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="info-callout" id="mut-explain-box"></div>
+            <table class="bio-table">
+              <thead>
+                <tr>
+                  <th>Aminosäure</th>
+                  <th>Eigenschaft des Restes</th>
+                  <th>Größe des Restes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Valin (Val)</strong></td><td>unpolar (hydrophob)</td><td>mittelgroß</td></tr>
+                <tr><td><strong>Asparagin (Asn)</strong></td><td>polar / hydrophil (−NH₂ / =O)</td><td>klein bis mittelgroß</td></tr>
+                <tr><td><strong>Glutamin (Gln)</strong></td><td>polar / hydrophil (−NH₂ / =O)</td><td>deutlich größer (längere Kette)</td></tr>
+                <tr><td><strong>Phenylalanin (Phe)</strong></td><td>stark unpolar / hydrophob</td><td>sehr sperrig (aromatischer Ring)</td></tr>
+                <tr><td><strong>Lysin (Lys)</strong></td><td>positiv geladen (hydrophil)</td><td>groß</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operatoren- & Formulierungshilfe: Vergleichen & Kausalkette DNA -> Protein -->
+      <div class="operator-box">
+        <div class="operator-header">✍️ Operatoren- &amp; Formulierungshilfe: „Vergleichen“ &amp; Mutationsfolgen erklären</div>
+        <div class="operator-grid">
+          <div class="op-card">
+            <div class="op-card-title">Operator „Vergleichen“ (Kurven &amp; Ansätze)</div>
+            <p style="margin:0;">Nenne zuerst die <strong>Gemeinsamkeiten</strong> und stelle danach die <strong>Unterschiede</strong> mit Vergleichswörtern (<em>während, hingegen, im Gegensatz dazu</em>) gegenüber:</p>
+            <span class="sentence-starter">„Gemeinsam ist allen drei Ansätzen, dass das Volumen bei t = 0 min bei 100 % startet und anschließend ansteigt. Während die Kurve des Wildtyps jedoch steil ansteigt, verläuft die Kurve von Mutante 1 deutlich flacher und erreicht einen niedrigeren Endwert. Im Gegensatz dazu zeigt Mutante 2 kaum einen Anstieg...“</span>
+          </div>
+          <div class="op-card">
+            <div class="op-card-title">Pflicht-Kausalkette bei Punktmutationen</div>
+            <p style="margin:0;">Vergiss in der Klausur niemals den Weg über die <strong>Primär- und Tertiärstruktur</strong>:</p>
+            <span class="sentence-starter">„Durch eine Punktmutation in der DNA verändert sich ein Basentriplett, sodass bei der Proteinbiosynthese eine andere Aminosäure eingebaut wird (veränderte <strong>Primärstruktur</strong>). Durch die veränderten Wechselwirkungen des neuen Aminosäurerests ändert sich die räumliche Faltung im Poreninneren (<strong>Tertiärstruktur</strong>), wodurch...“</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gatekeeper-Quiz Level 4 -->
+      <div class="card quiz-card" id="quiz-container-4"></div>
+    </section>
+
+    <!-- ========================================================================
+         LEVEL 5: KLAUSUR-GENERALPROBE (TRANSFER-FALLSTUDIE)
+         ======================================================================== -->
+    <section class="level-panel" id="panel-lvl-5">
+      <div class="card level-hero">
+        <div>
+          <div class="level-tag">Level 5 von 5 • Realitätsnahe 90-Minuten-Simulation</div>
+          <h2 class="level-title">Klausur-Generalprobe: Transfer-Fallstudie „Maltoporin-Kanal“</h2>
+          <p class="level-desc">Wende alle vier Operatoren (Beschriften, Beschreiben, Vergleichen, Erklären) an einem völlig neuen Beispiel an und prüfe deine Lösungen selbstständig.</p>
+        </div>
+        <span class="status-chip chip-open" id="chip-lvl-5">In Bearbeitung</span>
+      </div>
+
+      <!-- Klausurmaterial M1 & M2 -->
+      <div class="card" style="background:#f8fafc;">
+        <h3 class="sec-title">Klausurmaterial: Untersuchungen am bakteriellen Maltoporin-Kanal (LamB)</h3>
+        <p style="font-size:0.93rem; margin-top:0;">
+          Bakterien der Art <em>Escherichia coli</em> nehmen den Zweifachzucker <strong>Maltose</strong> (eine Verbindung aus zwei Glucose-Molekülen) über ein integrales Transmembranprotein in ihrer äußeren Membran auf, das sogenannte <strong>Maltoporin (LamB)</strong>. Um die Funktionsweise dieses Kanalproteins zu untersuchen, wurden künstliche Membranbläschen (<strong>Liposomen</strong>) hergestellt, in deren Innerem eine hohe Konzentration eines Farbstoffs sowie das Enzym Maltase eingeschlossen sind. Werden diese Liposomen in eine Maltose-Lösung gegeben, führt der Einstrom von Maltose zu einem osmotischen Wassereinstrom und damit zu einer messbaren <strong>Volumenzunahme der Liposomen</strong>:
+        </p>
+        <ul style="font-size:0.92rem; margin:8px 0;">
+          <li><strong>Ansatz 1 (Kontrolle):</strong> Reine Phospholipid-Liposomen ohne Maltoporin.</li>
+          <li><strong>Ansatz 2 (Wildtyp-LamB):</strong> Liposomen mit eingebautem unverändertem Maltoporin (an der Engstelle der Pore sitzt die kleine, polare Aminosäure <strong>Threonin</strong>).</li>
+          <li><strong>Ansatz 3 (Mutante LamB-M1):</strong> Liposomen mit mutiertem Maltoporin, bei dem Threonin in der Pore durch die ebenfalls polare, aber größere Aminosäure <strong>Glutamin</strong> ersetzt wurde.</li>
+          <li><strong>Ansatz 4 (Mutante LamB-M2):</strong> Liposomen mit mutiertem Maltoporin, bei dem Threonin durch die sehr sperrige, unpolare Aminosäure <strong>Tryptophan</strong> ersetzt wurde.</li>
+        </ul>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="svg-box">
+            <svg viewBox="0 0 460 250" aria-label="Messkurven Liposomen-Volumen">
+              <rect x="45" y="15" width="395" height="190" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+              <!-- Gitterlinien -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="45" y1="62" x2="440" y2="62"/><line x1="45" y1="110" x2="440" y2="110"/><line x1="45" y1="157" x2="440" y2="157"/>
+                <line x1="143" y1="15" x2="143" y2="205"/><line x1="242" y1="15" x2="242" y2="205"/><line x1="341" y1="15" x2="341" y2="205"/>
+              </g>
+              <!-- Achsenbeschriftung -->
+              <text x="38" y="208" text-anchor="end" font-size="10" fill="#475569">100%</text>
+              <text x="38" y="160" text-anchor="end" font-size="10" fill="#475569">115%</text>
+              <text x="38" y="113" text-anchor="end" font-size="10" fill="#475569">130%</text>
+              <text x="38" y="65" text-anchor="end" font-size="10" fill="#475569">145%</text>
+              <text x="45" y="222" text-anchor="middle" font-size="10" fill="#475569">0</text>
+              <text x="143" y="222" text-anchor="middle" font-size="10" fill="#475569">1 min</text>
+              <text x="242" y="222" text-anchor="middle" font-size="10" fill="#475569">2 min</text>
+              <text x="341" y="222" text-anchor="middle" font-size="10" fill="#475569">3 min</text>
+              <text x="440" y="222" text-anchor="middle" font-size="10" fill="#475569">4 min</text>
+              <text x="242" y="242" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Zeit t nach Zugabe von Maltose [min]</text>
+
+              <!-- Ansatz 2 (Wildtyp - Rot) -->
+              <polyline points="45,205 143,142 242,80 291,50" fill="none" stroke="#dc2626" stroke-width="3" />
+              <circle cx="291" cy="50" r="5" fill="#dc2626" />
+              <text x="300" y="46" font-size="10" font-weight="bold" fill="#dc2626">Ansatz 2 (Platzen bei 2,5 min)</text>
+
+              <!-- Ansatz 3 (Mutante M1 - Petrol) -->
+              <polyline points="45,205 143,182 242,160 341,138 440,118" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="8 4" />
+              <text x="355" y="110" font-size="10" font-weight="bold" fill="#0d9488">Ansatz 3 (M1)</text>
+
+              <!-- Ansatz 4 (Mutante M2 - Blau) -->
+              <polyline points="45,205 143,202 242,199 341,196 440,193" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4 4" />
+              <text x="355" y="185" font-size="10" font-weight="bold" fill="#0284c7">Ansatz 4 (M2)</text>
+
+              <!-- Ansatz 1 (Kontrolle - Grau) -->
+              <polyline points="45,205 143,204 242,203 341,202 440,201" fill="none" stroke="#64748b" stroke-width="2.5" />
+              <text x="355" y="216" font-size="10" font-weight="bold" fill="#475569">Ansatz 1</text>
+            </svg>
+          </div>
+
+          <div>
+            <table class="bio-table" style="margin-top:0;">
+              <thead>
+                <tr>
+                  <th>Teilchenart</th>
+                  <th>Eigenschaft</th>
+                  <th>Relative Permeabilität reiner Liposomen</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Sauerstoff (O₂)</td><td>klein, unpolar</td><td>sehr hoch (Referenz)</td></tr>
+                <tr><td>Wasser (H₂O)</td><td>sehr klein, polar (Dipol)</td><td>mäßig (langsame Diffusion)</td></tr>
+                <tr><td>Maltose (Zweifachzucker)</td><td>sehr groß, stark polar</td><td>nahezu 0 (undurchlässig)</td></tr>
+              </tbody>
+            </table>
+            <div class="info-callout" style="margin-top:10px; font-size:0.86rem;">
+              <strong>Bearbeitungstipp:</strong> Formuliere die Antworten zu den vier Aufgaben zunächst schriftlich auf einem Blatt Papier (wie in der echten Klausur) und vergleiche deine Kausalketten anschließend mit der Musterlösung unten!
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selbstkontroll-Checkliste & Musterlösungen -->
+      <div class="card">
+        <h3 class="sec-title">5.1 Musterlösungen &amp; Selbstkontroll-Checkliste (Klicke zum Aufklappen)</h3>
+        <div id="lvl5-tasks-accordion" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <!-- Abschluss-Quiz Level 5 -->
+      <div class="card quiz-card" id="quiz-container-5"></div>
+
+      <!-- Abschluss-Zertifikat -->
+      <div class="certificate-box" id="final-certificate">
+        <div style="font-size:2.4rem; margin-bottom:6px;">🎓</div>
+        <h2 style="margin:0 0 8px 0; color:#0f4c81;">Herzlichen Glückwunsch – Klausurreife erreicht!</h2>
+        <p style="margin:0 auto 12px auto; max-width:620px; color:#1e293b; font-size:0.98rem;">
+          Du hast alle 5 Kapitel inklusive aller interaktiven Übungen, Operatoren-Trainings und Wissens-Checks erfolgreich abgeschlossen. Du beherrschst nun den Aufbau von Phospholipiden und Biomembranen, die selektive Permeabilität, Diffusion und Osmose sowie die Auswirkungen von Punktmutationen auf Membranproteine.
+        </p>
+        <span class="badge-pill" style="background:#0d9488; color:#ffffff; border:none;">EF Biologie • Bestanden (100 %)</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL FÜR RESET-BESTÄTIGUNG (Kein window.confirm!) -->
+  <div class="modal-overlay" id="reset-modal">
+    <div class="modal-box">
+      <h3 class="modal-title">Lernfortschritt zurücksetzen?</h3>
+      <p class="modal-text">Möchtest du wirklich deinen gesamten Fortschritt löschen und wieder bei Level 1 starten?</p>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="btn" id="btn-cancel-reset">Abbrechen</button>
+        <button class="btn btn-primary" style="background:#dc2626; border-color:#dc2626;" id="btn-confirm-reset">Ja, zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    /* ==========================================================================
+       1. ZUSTANDSVERWALTUNG (LOCALSTORAGE)
+       ========================================================================== */
+    const STORAGE_KEY = "biotrainer_ef_biomembran_v1";
+
+    const defaultState = {
+      unlockedLevel: 1,
+      completedLevels: [],
+      currentLevel: 1,
+      exercisesDone: {
+        lvl1Trainer: false,
+        lvl3Cloze: false
+      }
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          unlockedLevel: parsed.unlockedLevel || 1,
+          completedLevels: Array.isArray(parsed.completedLevels) ? parsed.completedLevels : [],
+          currentLevel: parsed.currentLevel || 1,
+          exercisesDone: {
+            lvl1Trainer: !!(parsed.exercisesDone && parsed.exercisesDone.lvl1Trainer),
+            lvl3Cloze: !!(parsed.exercisesDone && parsed.exercisesDone.lvl3Cloze)
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignorieren, falls Private Browsing Speicher blockiert
+      }
+    }
+
+    function updateNavigationUI() {
+      const doneCount = appState.completedLevels.length;
+      const pct = Math.round((doneCount / 5) * 100);
+      document.getElementById("global-score-badge").textContent = `Fortschritt: ${doneCount} / 5 Level`;
+      document.getElementById("global-progress-fill").style.width = `${pct}%`;
+      document.getElementById("global-pct-text").textContent = `${pct} %`;
+
+      const titles = [
+        "1. Bausteine & Mosaik",
+        "2. Doppelschicht & Barriere",
+        "3. Diffusion & Osmose",
+        "4. Proteine & Mutationen",
+        "5. Klausur-Generalprobe"
+      ];
+
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const btn = document.getElementById(`nav-lvl-${lvl}`);
+        const chip = document.getElementById(`chip-lvl-${lvl}`);
+        const isUnlocked = lvl <= appState.unlockedLevel;
+        const isDone = appState.completedLevels.includes(lvl);
+        const isActive = lvl === appState.currentLevel;
+
+        btn.disabled = !isUnlocked;
+        btn.classList.toggle("active", isActive);
+        btn.classList.toggle("completed", isDone);
+
+        if (!isUnlocked) {
+          btn.textContent = `🔒 ${titles[lvl - 1]}`;
+        } else if (isDone) {
+          btn.textContent = `✅ ${titles[lvl - 1]}`;
+        } else {
+          btn.textContent = titles[lvl - 1];
+        }
+
+        if (chip) {
+          if (isDone) {
+            chip.textContent = "✅ Abgeschlossen";
+            chip.className = "status-chip chip-done";
+          } else {
+            chip.textContent = "In Bearbeitung";
+            chip.className = "status-chip chip-open";
+          }
+        }
+      }
+
+      document.querySelectorAll(".level-panel").forEach((panel, idx) => {
+        panel.classList.toggle("active", idx + 1 === appState.currentLevel);
+      });
+
+      const cert = document.getElementById("final-certificate");
+      if (cert) {
+        cert.classList.toggle("unlocked", appState.completedLevels.includes(5));
+      }
+    }
+
+    function switchLevel(lvl) {
+      if (lvl > appState.unlockedLevel) return;
+      appState.currentLevel = lvl;
+      saveState();
+      updateNavigationUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".level-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lvl = parseInt(btn.dataset.lvl, 10);
+        switchLevel(lvl);
+      });
+    });
+
+    // Reset Modal Steuerung
+    const resetModal = document.getElementById("reset-modal");
+    document.getElementById("btn-open-reset").addEventListener("click", () => {
+      resetModal.classList.add("open");
+    });
+    document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+      resetModal.classList.remove("open");
+    });
+    document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+      appState = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      resetModal.classList.remove("open");
+      initAllTrainersAndQuizzes();
+      updateNavigationUI();
+    });
+
+    /* ==========================================================================
+       2. LEVEL 1: INTERAKTIVE HOTSPOTS & BESCHRIFTUNGS-TRAINER
+       ========================================================================== */
+    const plDetails = {
+      kopf: "<strong>Hydrophiler Kopfbereich:</strong> Umfasst Cholin, Phosphat und Glycerin. Durch elektrische Ladungen (+ und −) sowie polare Bindungen zieht dieser Bereich Wassermoleküle an (Wasserstoffbrücken und Ionen-Dipol-Wechselwirkungen).",
+      cholin: "<strong>Cholin (positiv geladener Rest):</strong> Stickstoffhaltige Molekülgruppe mit positiver Ladung (−N⁺(CH₃)₃). Verstärkt den hydrophilen Charakter des Kopfbereichs.",
+      phosphat: "<strong>Phosphatgruppe (negativ geladen):</strong> Verbindet Cholin und Glycerin. Trägt eine negative Ladung (PO₄⁻) und macht das Lipid zu einem Phospholipid.",
+      glycerin: "<strong>Glycerin (dreiwertiger Alkohol):</strong> Das zentrale Rückgrat des Phospholipids. Über Esterbindungen sind hier zwei Fettsäuren und eine Phosphatgruppe verknüpft.",
+      schwanz: "<strong>Hydrophober Schwanzbereich:</strong> Besteht aus zwei langen Kohlenwasserstoffketten (Fettsäuren). Da C–H-Bindungen unpolar sind, meiden die Schwänze Wasser.",
+      gesaettigt: "<strong>Gesättigte Fettsäure:</strong> Besitzt ausschließlich Einfachbindungen zwischen den C-Atomen. Die Kette ist gerade gestreckt.",
+      ungesaettigt: "<strong>Ungesättigte Fettsäure:</strong> Besitzt mindestens eine Doppelbindung (C=C), die einen charakteristischen <strong>Knick</strong> verursacht. Dieser verhindert eine zu dichte Packung und erhöht die Fluidität der Membran.",
+      amphiphil: "<strong>Fachbegriff „amphiphil“ (amphipathisch):</strong> Bezeichnet Moleküle, die gleichzeitig einen wasserliebenden (hydrophilen) und einen wassermeidenden (hydrophoben) Molekülteil besitzen."
+    };
+
+    document.querySelectorAll("[data-pl]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.pl;
+        document.getElementById("pl-detail-box").innerHTML = plDetails[key] || "";
+      });
+    });
+
+    const fmDetails = {
+      doppelschicht: "<strong>Phospholipid-Doppelschicht:</strong> Bildet das flüssige Grundgerüst der Membran. Die hydrophilen Köpfe zeigen nach außen/innen zum Wasser, die hydrophoben Schwänze ins Membraninnere.",
+      cholesterin: "<strong>Cholesterin:</strong> Lagert sich zwischen die Fettsäureschwänze ein und wirkt als <em>Fluiditätspuffer</em>: Bei Wärme stabilisiert es die Membran, bei Kälte verhindert es ein Erstarren.",
+      integral: "<strong>Integrales Membranprotein:</strong> Taucht tief in die Lipiddoppelschicht ein oder durchspannt sie komplett (Transmembranprotein). Außen verankert durch unpolare Aminosäurereste.",
+      glyko: "<strong>Kohlenhydratkette (Glykoprotein / Glykolipid):</strong> Sitzt ausschließlich auf der <em>extrazellulären</em> Seite (Glykokalyx) und dient der Zell-Zell-Erkennung (z. B. Immunsystem, Blutgruppen).",
+      kanal: "<strong>Kanal- / Tunnelprotein:</strong> Spezielles Transmembranprotein mit einer wassergefüllten Pore im Inneren, die polaren Stoffen oder Ionen die erleichterte Diffusion ermöglicht.",
+      peripher: "<strong>Peripheres Membranprotein:</strong> Liegt der Membran außen oder auf der Cytoplasmaseite nur locker auf (über Wasserstoffbrücken oder Ionenbindungen an Lipidköpfe/integrale Proteine gebunden).",
+      cytoskelett: "<strong>Filamente des Cytoskeletts:</strong> Eiweißfasern auf der Cytoplasmaseite unterhalb der Membran. Sie verleihen mechanische Stabilität und verankern bestimmte Membranproteine."
+    };
+
+    document.querySelectorAll("[data-fm]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.fm;
+        document.getElementById("fm-detail-box").innerHTML = fmDetails[key] || "";
+      });
+    });
+
+    const lvl1TrainerItems = [
+      { id: "tr1", label: "1. Verursacht einen Knick in der Kohlenwasserstoffkette:", answer: "Ungesättigte Fettsäure" },
+      { id: "tr2", label: "2. Negativ geladener Baustein im hydrophilen Kopf:", answer: "Phosphatgruppe" },
+      { id: "tr3", label: "3. Verzweigte Zuckerkette auf der Membran-Außenseite:", answer: "Glykoprotein" },
+      { id: "tr4", label: "4. Durchspannt die gesamte Lipiddoppelschicht:", answer: "Integrales Membranprotein" },
+      { id: "tr5", label: "5. Stabilisiert die Membran von der Cytoplasmaseite her:", answer: "Cytoskelett" },
+      { id: "tr6", label: "6. Liegt der Membran nur locker an der Oberfläche auf:", answer: "Peripheres Membranprotein" }
+    ];
+
+    const lvl1Options = [
+      "Ungesättigte Fettsäure",
+      "Phosphatgruppe",
+      "Glykoprotein",
+      "Integrales Membranprotein",
+      "Cytoskelett",
+      "Peripheres Membranprotein"
+    ];
+
+    function renderLvl1Trainer() {
+      const container = document.getElementById("lvl1-trainer-list");
+      container.innerHTML = "";
+      lvl1TrainerItems.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "trainer-row";
+        const optsHtml = lvl1Options
+          .map((o) => `<option value="${o}" ${appState.exercisesDone.lvl1Trainer && o === item.answer ? "selected" : ""}>${o}</option>`)
+          .join("");
+        row.innerHTML = `
+          <label for="${item.id}">${item.label}</label>
+          <select id="${item.id}" class="bio-select ${appState.exercisesDone.lvl1Trainer ? "correct" : ""}">
+            <option value="">-- Fachbegriff wählen --</option>
+            ${optsHtml}
+          </select>
+        `;
+        container.appendChild(row);
+      });
+      if (appState.exercisesDone.lvl1Trainer) {
+        document.getElementById("lvl1-trainer-msg").textContent = "✅ Perfekt! Alle 6 Begriffe korrekt zugeordnet.";
+        document.getElementById("lvl1-trainer-msg").style.color = "#065f46";
+      }
+    }
+
+    document.getElementById("btn-check-lvl1-trainer").addEventListener("click", () => {
+      let allRight = true;
+      lvl1TrainerItems.forEach((item) => {
+        const sel = document.getElementById(item.id);
+        if (sel.value === item.answer) {
+          sel.classList.add("correct");
+          sel.classList.remove("wrong");
+        } else {
+          sel.classList.add("wrong");
+          sel.classList.remove("correct");
+          allRight = false;
+        }
+      });
+      const msg = document.getElementById("lvl1-trainer-msg");
+      if (allRight) {
+        appState.exercisesDone.lvl1Trainer = true;
+        saveState();
+        msg.textContent = "✅ Perfekt! Alle 6 Begriffe korrekt zugeordnet. Du kannst jetzt das Level-1-Quiz abschließen.";
+        msg.style.color = "#065f46";
+      } else {
+        msg.textContent = "❌ Noch nicht ganz richtig – prüfe die rot markierten Zeilen mithilfe der interaktiven Grafiken oben.";
+        msg.style.color = "#991b1b";
+      }
+    });
+
+    /* ==========================================================================
+       3. LEVEL 2: PERMEABILITÄTS-EXPLORER
+       ========================================================================== */
+    const permData = {
+      gas: "<strong>Kleine, unpolare Gase (z. B. O₂, CO₂) – Sehr hohe Durchlässigkeit:</strong> Da diese Moleküle sehr klein und elektrisch ungeladen (unpolar) sind, werden sie vom unpolaren Kern aus Fettsäureschwänzen nicht abgestoßen. Sie durchqueren die Lipiddoppelschicht ungehindert durch <strong>einfache Diffusion</strong> entlang ihres Konzentrationsgradienten.",
+      water: "<strong>Sehr kleine polare Dipole (Wasser, H₂O) – Mäßige / begrenzte Durchlässigkeit:</strong> Obwohl Wassermoleküle stark polar sind (Dipol), sind sie winzig klein. Durch die Wärmebewegung der Phospholipide entstehen zwischen den Fettsäureketten ständig vorübergehende Lücken, durch die einzelne Wassermoleküle durch <strong>einfache Diffusion</strong> schlüpfen können. Für große Mengen benötigt die Zelle jedoch spezielle Wasserkanäle (erleichterte Diffusion).",
+      sugar: "<strong>Große polare Moleküle (z. B. Glucose, Saccharose) – Nahezu undurchlässig:</strong> Zuckermoleküle besitzen viele polare OH-Gruppen und sind zudem relativ groß. Sie können den hydrophoben Bereich der Fettsäureschwänze nicht durchdringen und benötigen zwingend spezifische Transportproteine (Carrier).",
+      ions: "<strong>Geladene Teilchen (Ionen wie Na⁺, Cl⁻) – Praktisch vollständig undurchlässig:</strong> Obwohl einzelne Ionen klein sind, tragen sie eine elektrische Ladung und ziehen Wassermoleküle an, die eine feste <strong>Hydrathülle</strong> bilden. Das Abstreifen der Hydrathülle und das Eindringen einer Ladung in das unpolare Membraninnere sind energetisch unmöglich – Ionen passieren nur über spezifische Ionenkanäle oder Pumpen."
+    };
+
+    function showPermDetail(key) {
+      document.getElementById("perm-explorer-out").innerHTML = permData[key];
+      document.querySelectorAll("[data-perm]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.perm === key);
+      });
+    }
+
+    document.querySelectorAll("[data-perm]").forEach((btn) => {
+      btn.addEventListener("click", () => showPermDetail(btn.dataset.perm));
+    });
+    showPermDetail("gas");
+
+    /* ==========================================================================
+       4. LEVEL 3: ZELL-CANVAS & LÜCKENTEXT-TRAINER
+       ========================================================================== */
+    const cLvl3 = document.getElementById("canvas-lvl3");
+    const ctxLvl3 = cLvl3.getContext("2d");
+    let z3Type = "animal";
+    let z3Env = "iso";
+
+    const z3Texts = {
+      "animal-hypo": "<strong>Tierische Zelle in hypotonischer Lösung (dest. Wasser):</strong> Außen liegt eine höhere Konzentration freier Wassermoleküle vor als im Zellinneren. Wasser strömt entlang des Konzentrationsgradienten durch <strong>Osmose</strong> in die Zelle ein. Da eine stabilisierende Zellwand fehlt, schwillt die Zelle immer weiter an, bis die Membran zerreißt (<strong>Lyse / Hämolyse</strong>).",
+      "animal-iso": "<strong>Tierische Zelle in isotonischer Lösung:</strong> Die Konzentration gelöster Teilchen ist innen und außen gleich groß. Pro Zeiteinheit diffundieren gleich viele Wassermoleküle in die Zelle hinein wie hinaus – es besteht ein dynamisches Gleichgewicht ohne Volumenänderung.",
+      "animal-hyper": "<strong>Tierische Zelle in hypertonischer Lösung:</strong> Außen ist die Konzentration gelöster Teilchen höher (weniger freies Wasser) als innen. Wasser strömt durch Osmose netto aus der Zelle heraus – die Zelle schrumpft (Stechapfelform bei Erythrozyten).",
+      "plant-hypo": "<strong>Pflanzenzelle in hypotonischer Lösung:</strong> Wasser strömt durch Osmose in die Zentralvakuole ein. Der Protoplast drückt von innen gegen die zugfeste <strong>Zellwand</strong> (Zelldruck = <strong>Turgor</strong>). Der mechanische Gegendruck der Zellwand verhindert ein Platzen!",
+      "plant-iso": "<strong>Pflanzenzelle in isotonischer Lösung:</strong> Ein- und Ausstrom von Wasser halten sich die Waage. Der Protoplast liegt der Zellwand locker an, ohne maximalen Turgor aufzubauen.",
+      "plant-hyper": "<strong>Pflanzenzelle in hypertonischer Lösung (Plasmolyse):</strong> Wasser strömt netto aus der Zentralvakuole in die Außenlösung aus. Vakuole und Cytoplasma schrumpfen, sodass sich die Plasmamembran von der starren Zellwand ablöst (<strong>Plasmolyse</strong>). In hypotonischer Lösung ist dieser Vorgang umkehrbar (<strong>Deplasmolyse</strong>)."
+    };
+
+    function drawLvl3Cell() {
+      const w = cLvl3.width;
+      const h = cLvl3.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctxLvl3.clearRect(0, 0, w, h);
+
+      ctxLvl3.fillStyle = z3Env === "hyper" ? "#bae6fd" : "#e0f2fe";
+      ctxLvl3.fillRect(0, 0, w, h);
+
+      if (z3Type === "animal") {
+        if (z3Env === "hypo") {
+          // Geplatzte Membran (Lyse)
+          ctxLvl3.strokeStyle = "#dc2626";
+          ctxLvl3.lineWidth = 4;
+          for (let i = 0; i < 8; i++) {
+            const a1 = (i * Math.PI) / 4 + 0.12;
+            ctxLvl3.beginPath();
+            ctxLvl3.arc(cx, cy, 88, a1, a1 + 0.45);
+            ctxLvl3.stroke();
+          }
+          ctxLvl3.fillStyle = "#991b1b";
+          ctxLvl3.font = "bold 14px sans-serif";
+          ctxLvl3.textAlign = "center";
+          ctxLvl3.fillText("LYSE (Membran geplatzt!)", cx, cy + 5);
+        } else if (z3Env === "iso") {
+          ctxLvl3.beginPath();
+          ctxLvl3.arc(cx, cy, 65, 0, Math.PI * 2);
+          ctxLvl3.fillStyle = "#fca5a5";
+          ctxLvl3.fill();
+          ctxLvl3.strokeStyle = "#dc2626";
+          ctxLvl3.lineWidth = 3.5;
+          ctxLvl3.stroke();
+          ctxLvl3.fillStyle = "#7f1d1d";
+          ctxLvl3.font = "bold 12px sans-serif";
+          ctxLvl3.textAlign = "center";
+          ctxLvl3.fillText("Normalform (100 %)", cx, cy + 4);
+        } else {
+          // Schrumpfung / Stechapfelform
+          ctxLvl3.beginPath();
+          for (let i = 0; i <= 64; i++) {
+            const ang = (i / 64) * Math.PI * 2;
+            const r = 44 + Math.sin(ang * 14) * 7;
+            const x = cx + Math.cos(ang) * r;
+            const y = cy + Math.sin(ang) * r;
+            if (i === 0) ctxLvl3.moveTo(x, y);
+            else ctxLvl3.lineTo(x, y);
+          }
+          ctxLvl3.closePath();
+          ctxLvl3.fillStyle = "#fca5a5";
+          ctxLvl3.fill();
+          ctxLvl3.strokeStyle = "#dc2626";
+          ctxLvl3.lineWidth = 3;
+          ctxLvl3.stroke();
+          ctxLvl3.fillStyle = "#7f1d1d";
+          ctxLvl3.font = "bold 11px sans-serif";
+          ctxLvl3.textAlign = "center";
+          ctxLvl3.fillText("Geschrumpft", cx, cy + 4);
+        }
+      } else {
+        // Pflanzenzelle
+        const wallW = 240;
+        const wallH = 160;
+        ctxLvl3.fillStyle = "#dcfce7";
+        ctxLvl3.strokeStyle = "#15803d";
+        ctxLvl3.lineWidth = 6;
+        ctxLvl3.beginPath();
+        ctxLvl3.roundRect(cx - wallW / 2, cy - wallH / 2, wallW, wallH, 20);
+        ctxLvl3.fill();
+        ctxLvl3.stroke();
+
+        const scale = z3Env === "hypo" ? 0.96 : z3Env === "iso" ? 0.90 : 0.56;
+        const pW = wallW * scale;
+        const pH = wallH * scale;
+        ctxLvl3.fillStyle = "#fef9c3";
+        ctxLvl3.strokeStyle = "#ca8a04";
+        ctxLvl3.lineWidth = 2.5;
+        ctxLvl3.beginPath();
+        ctxLvl3.roundRect(cx - pW / 2, cy - pH / 2, pW, pH, 16);
+        ctxLvl3.fill();
+        ctxLvl3.stroke();
+
+        const vW = pW * 0.76;
+        const vH = pH * 0.72;
+        ctxLvl3.fillStyle = "#fb7185";
+        ctxLvl3.strokeStyle = "#be123c";
+        ctxLvl3.lineWidth = 2;
+        ctxLvl3.beginPath();
+        ctxLvl3.roundRect(cx - vW / 2, cy - vH / 2, vW, vH, 12);
+        ctxLvl3.fill();
+        ctxLvl3.stroke();
+
+        ctxLvl3.fillStyle = "#ffffff";
+        ctxLvl3.font = "bold 11px sans-serif";
+        ctxLvl3.textAlign = "center";
+        ctxLvl3.fillText(z3Env === "hyper" ? "Plasmolyse" : z3Env === "hypo" ? "Voller Turgor" : "Zentralvakuole", cx, cy + 4);
+      }
+
+      document.getElementById("lvl3-cell-explain").innerHTML = z3Texts[`${z3Type}-${z3Env}`];
+    }
+
+    document.getElementById("btn-z3-animal").addEventListener("click", () => {
+      z3Type = "animal";
+      document.getElementById("btn-z3-animal").classList.add("active");
+      document.getElementById("btn-z3-plant").classList.remove("active");
+      drawLvl3Cell();
+    });
+    document.getElementById("btn-z3-plant").addEventListener("click", () => {
+      z3Type = "plant";
+      document.getElementById("btn-z3-plant").classList.add("active");
+      document.getElementById("btn-z3-animal").classList.remove("active");
+      drawLvl3Cell();
+    });
+    ["hypo", "iso", "hyper"].forEach((env) => {
+      document.getElementById(`btn-z3-${env}`).addEventListener("click", () => {
+        z3Env = env;
+        ["hypo", "iso", "hyper"].forEach((k) => {
+          document.getElementById(`btn-z3-${k}`).classList.toggle("active", k === env);
+        });
+        drawLvl3Cell();
+      });
+    });
+    drawLvl3Cell();
+
+    // Lückentext Level 3 prüfen
+    const clozeAnswers = ["hypotonisch", "Konzentrationsgradient", "Osmose", "Zellwand", "Lyse"];
+    function restoreLvl3Cloze() {
+      if (!appState.exercisesDone.lvl3Cloze) return;
+      document.querySelectorAll("[data-c3]").forEach((sel, idx) => {
+        sel.value = clozeAnswers[idx];
+        sel.classList.add("correct");
+      });
+      document.getElementById("lvl3-cloze-msg").textContent = "✅ Sehr gut! Alle Pflichtbegriffe richtig eingesetzt.";
+      document.getElementById("lvl3-cloze-msg").style.color = "#065f46";
+    }
+
+    document.getElementById("btn-check-lvl3-cloze").addEventListener("click", () => {
+      let ok = true;
+      document.querySelectorAll("[data-c3]").forEach((sel, idx) => {
+        if (sel.value === clozeAnswers[idx]) {
+          sel.classList.add("correct");
+          sel.classList.remove("wrong");
+        } else {
+          sel.classList.add("wrong");
+          sel.classList.remove("correct");
+          ok = false;
+        }
+      });
+      const msg = document.getElementById("lvl3-cloze-msg");
+      if (ok) {
+        appState.exercisesDone.lvl3Cloze = true;
+        saveState();
+        msg.textContent = "✅ Sehr gut! Alle Pflichtbegriffe richtig eingesetzt.";
+        msg.style.color = "#065f46";
+      } else {
+        msg.textContent = "❌ Prüfe die rot markierten Lücken noch einmal.";
+        msg.style.color = "#991b1b";
+      }
+    });
+
+    /* ==========================================================================
+       5. LEVEL 4: MUTATIONS-SIMULATOR (GLP-KANAL, KEIN AQUAPORIN-1!)
+       ========================================================================== */
+    const mutConfigs = {
+      wt: {
+        dotColor: "#0284c7",
+        dotR: 7,
+        outerColor: "#eab308",
+        displaced: false,
+        arrowWidth: 4,
+        text: "<strong>Wildtyp (Asparagin, Asn in der Pore):</strong> Auf der Außenseite verankern unpolare Valin-Reste das Protein im hydrophoben Membrankern. An der Poren-Engstelle bildet der kleine, <em>polare</em> Asparagin-Rest vorübergehende Wasserstoffbrücken zum Glycerin aus und lässt den Kanalquerschnitt offen → <strong>maximale Durchflussrate</strong>."
+      },
+      mut1: {
+        dotColor: "#0d9488",
+        dotR: 12,
+        outerColor: "#eab308",
+        displaced: false,
+        arrowWidth: 1.8,
+        text: "<strong>Mutante 1 (Asn → Glutamin, Gln):</strong> Glutamin trägt dieselbe polare Amidgruppe wie Asparagin, besitzt aber eine längere Seitenkette. Dadurch verändert sich die räumliche Struktur im Poreninneren (<strong>Tertiärstruktur</strong>) und der Kanal wird eingeengt. Wasserstoffbrücken bleiben möglich, aber der Durchtritt ist <strong>deutlich verlangsamt</strong>."
+      },
+      mut2: {
+        dotColor: "#dc2626",
+        dotR: 19,
+        outerColor: "#eab308",
+        displaced: false,
+        arrowWidth: 0,
+        text: "<strong>Mutante 2 (Asn → Phenylalanin, Phe):</strong> Der sehr sperrige, aromatische Ring des Phenylalanins blockiert die Engstelle räumlich (sterisch). Zudem ist der Rest <em>stark unpolar</em>, sodass keine Wasserstoffbrücken zum polaren Glycerin mehr möglich sind → <strong>vollständiger Funktionsverlust (Kanal verstopft)</strong>."
+      },
+      mut3: {
+        dotColor: "#0284c7",
+        dotR: 7,
+        outerColor: "#dc2626",
+        displaced: true,
+        arrowWidth: 0,
+        text: "<strong>Mutante 3 (Außen Valin → positiv geladenes Lysin, Lys):</strong> Durch den Einbau einer elektrisch geladenen Aminosäure auf der Protein-Außenseite werden die hydrophoben Wechselwirkungen mit den unpolaren Fettsäureschwänzen gestört. Das Protein kann <strong>nicht stabil in der Membran verankert werden</strong> (Fehlfaltung / Verdrängung)."
+      }
+    };
+
+    function renderMutSim(key) {
+      document.querySelectorAll("[data-mut]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mut === key);
+      });
+      const cfg = mutConfigs[key];
+      document.getElementById("mut-explain-box").innerHTML = cfg.text;
+
+      const g = document.getElementById("mut-protein-group");
+      const offsetY = cfg.displaced ? -32 : 0;
+
+      let flowHtml = "";
+      if (cfg.arrowWidth > 0) {
+        flowHtml = `
+          <line x1="230" y1="42" x2="230" y2="225" stroke="#0284c7" stroke-width="${cfg.arrowWidth}" stroke-dasharray="6 4" />
+          <polygon points="230,232 223,218 237,218" fill="#0284c7" />
+        `;
+      } else {
+        flowHtml = `
+          <line x1="230" y1="42" x2="230" y2="112" stroke="#dc2626" stroke-width="3" />
+          <text x="230" y="106" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">BLOCKIERT</text>
+        `;
+      }
+
+      g.innerHTML = `
+        <g transform="translate(0, ${offsetY})">
+          <!-- Linke und rechte Transmembran-Domäne -->
+          <polygon points="145,62 200,62 212,135 200,208 145,208" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5" />
+          <polygon points="315,62 260,62 248,135 260,208 315,208" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5" />
+          <!-- Äußere Aminosäurereste (Verankerung) -->
+          <circle cx="145" cy="110" r="6" fill="${cfg.outerColor}" stroke="#0f172a" stroke-width="1.2" />
+          <circle cx="145" cy="160" r="6" fill="${cfg.outerColor}" stroke="#0f172a" stroke-width="1.2" />
+          <circle cx="315" cy="110" r="6" fill="${cfg.outerColor}" stroke="#0f172a" stroke-width="1.2" />
+          <circle cx="315" cy="160" r="6" fill="${cfg.outerColor}" stroke="#0f172a" stroke-width="1.2" />
+          <!-- Innere Poren-Reste an der Engstelle -->
+          <circle cx="212" cy="135" r="${cfg.dotR}" fill="${cfg.dotColor}" stroke="#0f172a" stroke-width="1.5" />
+          <circle cx="248" cy="135" r="${cfg.dotR}" fill="${cfg.dotColor}" stroke="#0f172a" stroke-width="1.5" />
+          ${flowHtml}
+        </g>
+      `;
+    }
+
+    document.querySelectorAll("[data-mut]").forEach((btn) => {
+      btn.addEventListener("click", () => renderMutSim(btn.dataset.mut));
+    });
+    renderMutSim("wt");
+
+    /* ==========================================================================
+       6. LEVEL 5: KLAUSUR-GENERALPROBE MUSTERLÖSUNGEN (AKKORDEON)
+       ========================================================================== */
+    const lvl5Solutions = [
+      {
+        title: "Aufgabe 1 (Operator: Beschreiben): Messkurven der Ansätze 1 und 2",
+        content: "<strong>Musterantwort:</strong> Zu Versuchsbeginn (t = 0 min) beträgt das relative Volumen der Liposomen in beiden Ansätzen 100 %. In Ansatz 1 (Kontrolle ohne Maltoporin) bleibt das Volumen über den gesamten Zeitraum von 4 Minuten nahezu konstant (minimaler Anstieg auf ca. 102 %). Im Gegensatz dazu steigt das Volumen in Ansatz 2 (Wildtyp-Maltoporin) steil und linear an und erreicht bei t = 2,5 min etwa 145 %, bevor die Kurve durch das Platzen der Liposomen abbricht."
+      },
+      {
+        title: "Aufgabe 2 (Operator: Erklären): Vorgänge in Ansatz 1 und 2 auf Teilchenebene",
+        content: "<strong>Musterantwort:</strong> Maltose ist ein großes, stark polares Molekül, das die unpolare Phospholipid-Doppelschicht in Ansatz 1 praktisch nicht durchqueren kann. In Ansatz 2 ermöglicht das integrale Kanalprotein Maltoporin hingegen die <strong>erleichterte Diffusion</strong> von Maltose entlang des Konzentrationsgradienten ins Innere der Liposomen. Dadurch steigt die Konzentration gelöster Teilchen im Innenraum stark an, sodass das Außenmedium gegenüber dem Inneren <strong>hypotonisch</strong> wird. Entlang des Konzentrationsgradienten diffundiert nun Wasser durch <strong>Osmose</strong> (sowohl langsam durch einfache Diffusion als auch durch Poren) netto in die Liposomen ein. Da Liposomen keine stabilisierende Zellwand besitzen, zerreißt die Membran bei 145 % Volumen (Lyse)."
+      },
+      {
+        title: "Aufgabe 3 (Operatoren: Vergleichen & Erklären): Mutanten M1 und M2 im Vergleich zum Wildtyp",
+        content: "<strong>Musterantwort:</strong> Gemeinsam ist allen Ansätzen der Startwert von 100 % bei t = 0 min. Während der Wildtyp (Ansatz 2) jedoch steil auf 145 % ansteigt und platzt, verläuft der Volumenanstieg bei Mutante M1 (Ansatz 3) deutlich flacher (auf ca. 126 % nach 4 min, kein Platzen). Mutante M2 (Ansatz 4) zeigt hingegen kaum noch eine Volumenzunahme (ca. 105 %) und verhält sich fast wie die kanalfreie Kontrolle.<br><strong>Erklärung:</strong> Durch eine Punktmutation in der DNA verändert sich jeweils ein Basentriplett und damit die Aminosäuresequenz (<strong>Primärstruktur</strong>), was die räumliche Faltung der Pore (<strong>Tertiärstruktur</strong>) beeinflusst. Bei M1 bleibt mit Glutamin eine polare Seitenkette erhalten (Wasserstoffbrücken zu Maltose möglich), aber der größere Rest verengt den Kanalquerschnitt und verlangsamt die Diffusion. Bei M2 blockiert der sehr sperrige, unpolare Ring des Tryptophans die Pore sterisch und verhindert Wasserstoffbrücken – der Maltosetransport kommt fast vollständig zum Erliegen."
+      }
+    ];
+
+    function renderLvl5Accordion() {
+      const container = document.getElementById("lvl5-tasks-accordion");
+      container.innerHTML = "";
+      lvl5Solutions.forEach((sol, idx) => {
+        const box = document.createElement("div");
+        box.style.border = "1px solid var(--border)";
+        box.style.borderRadius = "var(--radius-sm)";
+        box.style.overflow = "hidden";
+        box.innerHTML = `
+          <button type="button" class="btn" style="width:100%; border:none; border-radius:0; background:var(--bg-subtle); display:flex; justify-content:space-between; align-items:center; text-align:left;" data-sol="${idx}">
+            <span>${sol.title}</span>
+            <span>▼</span>
+          </button>
+          <div id="sol-body-${idx}" style="display:none; padding:12px 14px; font-size:0.9rem; border-top:1px solid var(--border); background:#ffffff;">
+            ${sol.content}
+          </div>
+        `;
+        container.appendChild(box);
+      });
+
+      container.querySelectorAll("[data-sol]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const body = document.getElementById(`sol-body-${btn.dataset.sol}`);
+          const open = body.style.display === "block";
+          body.style.display = open ? "none" : "block";
+          btn.lastElementChild.textContent = open ? "▼" : "▲";
+        });
+      });
+    }
+
+    /* ==========================================================================
+       7. ADAPTIVE GATEKEEPER-QUIZZES (100 % ERFORDERLICH + WIEDERHOLUNGSRUNDE)
+       ========================================================================== */
+    const quizBank = {
+      1: [
+        {
+          q: "Warum bezeichnet man Phospholipide als „amphiphil“?",
+          opts: [
+            "Weil sie aus zwei identischen gesättigten Fettsäuren aufgebaut sind.",
+            "Weil sie sowohl einen hydrophilen (wasserliebenden) Kopf als auch hydrophobe (wassermeidende) Schwänze besitzen.",
+            "Weil sie Proteine kovalent an das Cytoskelett binden."
+          ],
+          correct: 1,
+          explain: "Amphiphile Moleküle vereinen einen polaren/geladenen hydrophilen Bereich (Cholin, Phosphat, Glycerin) und einen unpolaren hydrophoben Bereich (Fettsäuren)."
+        },
+        {
+          q: "Welche Funktion haben die Kohlenhydratketten von Glykoproteinen im Flüssig-Mosaik-Modell?",
+          opts: [
+            "Sie dienen auf der extrazellulären Seite der Zell-Zell-Erkennung.",
+            "Sie bilden im Membraninneren kovalente Brücken zwischen den Fettsäuren.",
+            "Sie verankern die Membran auf der Cytoplasmaseite am Cytoskelett."
+          ],
+          correct: 0,
+          explain: "Glykoproteine und Glykolipide bilden ausschließlich auf der Außenseite der Membran die Glykokalyx, über die sich Zellen gegenseitig erkennen."
+        },
+        {
+          q: "Was unterscheidet integrale von peripheren Membranproteinen?",
+          opts: [
+            "Integrale Proteine bestehen aus Kohlenhydraten, periphere aus Lipiden.",
+            "Integrale Proteine tauchen in die Lipiddoppelschicht ein oder durchspannen sie komplett; periphere liegen ihr nur locker auf.",
+            "Periphere Proteine sind immer Kanalproteine, integrale Proteine nie."
+          ],
+          correct: 1,
+          explain: "Integrale Proteine sind über unpolare Bereiche im hydrophoben Kern verankert, während periphere Proteine nur außen oder innen an den polaren Köpfen haften."
+        }
+      ],
+      2: [
+        {
+          q: "Warum ist eine Phospholipid-Doppelschicht flexibel (fluid) und nicht starr?",
+          opts: [
+            "Weil die Phospholipide durch feste kovalente Bindungen miteinander vernetzt sind.",
+            "Weil zwischen den einzelnen Lipiden keine kovalenten Bindungen wirken und ungesättigte Fettsäuren eine zu dichte Packung verhindern.",
+            "Weil Wassermoleküle dauerhaft zwischen den Fettsäureschwänzen gespeichert werden."
+          ],
+          correct: 1,
+          explain: "Die Lipide werden nur durch schwache Van-der-Waals-Kräfte zusammengehalten und können seitlich diffundieren. Der Knick ungesättigter Fettsäuren erhöht die Beweglichkeit zusätzlich."
+        },
+        {
+          q: "Welcher Stoff durchquert eine reine Lipiddoppelschicht (ohne Proteine) am leichtesten?",
+          opts: [
+            "Ein Natrium-Ion (Na⁺) mit seiner Hydrathülle.",
+            "Ein großes, polares Zweifachzucker-Molekül (Saccharose).",
+            "Ein kleines, unpolares Sauerstoffmolekül (O₂)."
+          ],
+          correct: 2,
+          explain: "Kleine unpolare Moleküle wie O₂ oder CO₂ werden vom hydrophoben Membrankern nicht abgestoßen und diffundieren ungehindert hindurch."
+        },
+        {
+          q: "Warum werden Ionen von einer reinen Lipiddoppelschicht fast vollständig abgewiesen?",
+          opts: [
+            "Weil sie elektrisch geladen sind und eine feste Hydrathülle besitzen, die den unpolaren Membrankern nicht passieren kann.",
+            "Weil Ionen größer sind als integrale Transportproteine.",
+            "Weil Ionen mit den Phosphatgruppen kovalente Bindungen eingehen."
+          ],
+          correct: 0,
+          explain: "Das Abstreifen der Hydrathülle und das Eindringen einer elektrischen Ladung in den hydrophoben Kern aus Fettsäureketten ist energetisch extrem ungünstig."
+        }
+      ],
+      3: [
+        {
+          q: "In welche Richtung verläuft der Netto-Wasserstrom bei der Osmose?",
+          opts: [
+            "Immer vom Ort höherer Konzentration gelöster Teilchen zum Ort niedrigerer Konzentration gelöster Teilchen.",
+            "Immer vom hypotonischen Bereich (weniger gelöste Teilchen / mehr freies Wasser) in den hypertonischen Bereich.",
+            "Immer nur mithilfe von ATP gegen den Konzentrationsgradienten."
+          ],
+          correct: 1,
+          explain: "Im hypotonischen Bereich sind weniger Wassermoleküle in Hydrathüllen gebunden; es gibt dort also mehr „freie“ Wassermoleküle, die entlang ihres Konzentrationsgradienten in den hypertonischen Bereich diffundieren."
+        },
+        {
+          q: "Warum platzen Pflanzenzellen in destilliertem Wasser im Gegensatz zu tierischen Zellen nicht?",
+          opts: [
+            "Weil Pflanzenzellen keine Aquaporine besitzen.",
+            "Weil die zugfeste Zellwand einen mechanischen Gegendruck (Turgor) aufbaut.",
+            "Weil destilliertes Wasser für Pflanzenzellen isotonisch ist."
+          ],
+          correct: 1,
+          explain: "Durch den Wassereinstrom in die Zentralvakuole presst der Protoplast gegen die starre Zellwand; der entstehende Wanddruck verhindert die Lyse."
+        },
+        {
+          q: "Was beschreibt der Fachbegriff „Plasmolyse“?",
+          opts: [
+            "Das Platzen eines roten Blutkörperchens in destilliertem Wasser.",
+            "Das Ablösen der Zellmembran von der Zellwand einer Pflanzenzelle in hypertonischer Lösung durch Wasserverlust.",
+            "Die seitliche Bewegung von Phospholipiden innerhalb der Membran."
+          ],
+          correct: 1,
+          explain: "In hypertonischer Außenlösung strömt Wasser aus der Zentralvakuole aus; das Volumen des Protoplasten schrumpft und die Membran löst sich von der Zellwand."
+        }
+      ],
+      4: [
+        {
+          q: "Welche Eigenschaft müssen Aminosäurereste auf der Außenseite eines Transmembranproteins besitzen, das in der Lipiddoppelschicht verankert ist?",
+          opts: [
+            "Elektrisch positiv oder negativ geladen.",
+            "Unpolar (hydrophob), um Wechselwirkungen mit den Fettsäureschwänzen einzugehen.",
+            "Stark polar, um Wasserstoffbrücken zu den Fettsäuren auszubilden."
+          ],
+          correct: 1,
+          explain: "Im Inneren der Lipiddoppelschicht befinden sich unpolare Fettsäureschwänze. Nur unpolare Aminosäurereste (z. B. Valin, Leucin) können dort stabil verankert werden."
+        },
+        {
+          q: "Warum führt der Austausch einer kleinen polaren Aminosäure in einer Kanalpore gegen eine größere, ebenfalls polare Aminosäure meist zu einer verringerten (aber nicht komplett gestoppten) Durchflussrate?",
+          opts: [
+            "Weil die Pore durch den größeren Rest räumlich verengt wird, aber weiterhin Wasserstoffbrücken zum Substrat möglich sind.",
+            "Weil das Protein dadurch aus der Membran herausgedrückt wird.",
+            "Weil die Primärstruktur unverändert bleibt."
+          ],
+          correct: 0,
+          explain: "Die polare Eigenschaft bleibt für Wechselwirkungen mit dem transportierten Stoff erhalten, aber der größere Platzbedarf verkleinert den Kanalquerschnitt."
+        },
+        {
+          q: "Welche Strukturebene eines Proteins wird durch eine Punktmutation in der DNA als Erstes direkt verändert?",
+          opts: [
+            "Die Quartärstruktur",
+            "Die Primärstruktur (Aminosäuresequenz)",
+            "Die Phospholipid-Doppelschicht"
+          ],
+          correct: 1,
+          explain: "Ein verändertes Basentriplett führt zum Einbau einer anderen Aminosäure in die Polypeptidkette – das verändert unmittelbar die Primärstruktur und in der Folge oft die Tertiärstruktur."
+        }
+      ],
+      5: [
+        {
+          q: "Warum reicht bei einer Klausuraufgabe zum Operator „Erklären“ die Aussage „Das Salz zieht das Wasser aus der Zelle“ nicht aus?",
+          opts: [
+            "Weil Salz keine Hydrathüllen bildet.",
+            "Weil dies eine unzulässige Alltagsvorstellung ist – erforderlich ist die Argumentation über den Konzentrationsgradienten freier Wassermoleküle und die ungerichtete Brownsche Molekularbewegung durch eine selektiv permeable Membran.",
+            "Weil Wasser sich nur durch aktiven Transport bewegt."
+          ],
+          correct: 1,
+          explain: "In der Oberstufenbiologie muss Osmose immer auf Teilchenebene über den Konzentrationsgradienten der frei beweglichen Wassermoleküle erklärt werden."
+        },
+        {
+          q: "Wie beginnt man eine strukturierte Antwort beim Operator „Vergleichen“?",
+          opts: [
+            "Man nennt zuerst die Gemeinsamkeiten aller betrachteten Kurven/Objekte und stellt danach die Unterschiede mit Vergleichskonjunktionen gegenüber.",
+            "Man beschreibt nur die höchste Kurve und lässt die Kontrolle weg.",
+            "Man beginnt sofort mit der molekularen Erklärung der DNA-Mutation."
+          ],
+          correct: 0,
+          explain: "Ein vollständiger Vergleich umfasst immer sowohl Gemeinsamkeiten (z. B. gleicher Startwert) als auch systematisch gegenübergestellte Unterschiede."
+        }
+      ]
+    };
+
+    const quizSessions = {};
+
+    function initQuiz(lvl) {
+      const questions = quizBank[lvl].map((item, idx) => ({ ...item, origIdx: idx }));
+      quizSessions[lvl] = {
+        queue: questions,
+        retryQueue: [],
+        currentIdx: 0,
+        answered: false
+      };
+      renderQuiz(lvl);
+    }
+
+    function renderQuiz(lvl) {
+      const container = document.getElementById(`quiz-container-${lvl}`);
+      const session = quizSessions[lvl];
+      const isCompleted = appState.completedLevels.includes(lvl);
+
+      if (!session || session.queue.length === 0) {
+        initQuiz(lvl);
+        return;
+      }
+
+      const qObj = session.queue[session.currentIdx];
+      const totalInRound = session.queue.length;
+
+      container.innerHTML = `
+        <span class="quiz-badge">🔐 Gatekeeper-Check Level ${lvl} • Frage ${session.currentIdx + 1} von ${totalInRound}</span>
+        ${isCompleted ? `<div style="color:#065f46; font-weight:700; font-size:0.86rem; margin-bottom:8px;">✅ Dieses Level ist bereits freigeschaltet! Du kannst das Quiz jederzeit zur Wiederholung neu durchlaufen.</div>` : ""}
+        <p class="quiz-question-text">${qObj.q}</p>
+        <div class="quiz-options" id="q-opts-${lvl}">
+          ${qObj.opts.map((opt, i) => `<button type="button" class="quiz-opt-btn" data-qopt="${i}">${opt}</button>`).join("")}
+        </div>
+        <div class="feedback-banner" id="q-fb-${lvl}"></div>
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:0.82rem; color:var(--text-muted);">Hinweis: Zum Freischalten des nächsten Levels müssen 100 % der Fragen richtig beantwortet werden.</span>
+          <button type="button" class="btn btn-teal" id="q-next-${lvl}" style="display:none;">Weiter</button>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-qopt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (session.answered) return;
+          session.answered = true;
+
+          const chosen = parseInt(btn.dataset.qopt, 10);
+          const isRight = chosen === qObj.correct;
+          const fb = document.getElementById(`q-fb-${lvl}`);
+          const nextBtn = document.getElementById(`q-next-${lvl}`);
+
+          container.querySelectorAll("[data-qopt]").forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === qObj.correct) b.classList.add("opt-correct");
+            else if (idx === chosen && !isRight) b.classList.add("opt-wrong");
+          });
+
+          if (isRight) {
+            fb.className = "feedback-banner feedback-ok show";
+            fb.innerHTML = `<strong>Richtig!</strong> ${qObj.explain}`;
+          } else {
+            fb.className = "feedback-banner feedback-err show";
+            fb.innerHTML = `<strong>Nicht ganz richtig.</strong> ${qObj.explain} <em>(Diese Frage wird am Ende der Runde noch einmal wiederholt.)</em>`;
+            session.retryQueue.push(qObj);
+          }
+
+          nextBtn.style.display = "inline-block";
+        });
+      });
+
+      document.getElementById(`q-next-${lvl}`).addEventListener("click", () => {
+        // Prüfen, ob Pflichtübung in Level 1 oder 3 erledigt ist
+        if (lvl === 1 && !appState.exercisesDone.lvl1Trainer) {
+          const fb = document.getElementById(`q-fb-${lvl}`);
+          fb.className = "feedback-banner feedback-err show";
+          fb.innerHTML = "<strong>Fast geschafft!</strong> Bitte schließe zuerst oben den <em>Beschriftungs-Trainer (1.3)</em> vollständig ab, bevor das nächste Level freigeschaltet wird.";
+          return;
+        }
+        if (lvl === 3 && !appState.exercisesDone.lvl3Cloze) {
+          const fb = document.getElementById(`q-fb-${lvl}`);
+          fb.className = "feedback-banner feedback-err show";
+          fb.innerHTML = "<strong>Fast geschafft!</strong> Bitte löse zuerst oben den <em>Lückentext-Trainer (3.2)</em> vollständig, bevor Level 4 freigeschaltet wird.";
+          return;
+        }
+
+        session.answered = false;
+        if (session.currentIdx + 1 < session.queue.length) {
+          session.currentIdx++;
+          renderQuiz(lvl);
+        } else if (session.retryQueue.length > 0) {
+          // Wiederholungsrunde für falsch beantwortete Fragen
+          session.queue = [...session.retryQueue];
+          session.retryQueue = [];
+          session.currentIdx = 0;
+          renderQuiz(lvl);
+        } else {
+          // Level zu 100 % bestanden!
+          if (!appState.completedLevels.includes(lvl)) {
+            appState.completedLevels.push(lvl);
+          }
+          if (lvl < 5 && appState.unlockedLevel < lvl + 1) {
+            appState.unlockedLevel = lvl + 1;
+          }
+          saveState();
+          updateNavigationUI();
+
+          const fb = document.getElementById(`q-fb-${lvl}`);
+          fb.className = "feedback-banner feedback-ok show";
+          if (lvl < 5) {
+            fb.innerHTML = `<strong>🎉 Level ${lvl} zu 100 % gemeistert!</strong> Level ${lvl + 1} wurde soeben freigeschaltet.`;
+            const nextBtn = document.getElementById(`q-next-${lvl}`);
+            nextBtn.textContent = `Weiter zu Level ${lvl + 1} →`;
+            nextBtn.onclick = () => switchLevel(lvl + 1);
+          } else {
+            fb.innerHTML = `<strong>🎓 Herzlichen Glückwunsch!</strong> Du hast alle 5 Level abgeschlossen. Dein Zertifikat wurde unten freigeschaltet.`;
+            document.getElementById(`q-next-${lvl}`).style.display = "none";
+          }
+        }
+      });
+    }
+
+    function initAllTrainersAndQuizzes() {
+      renderLvl1Trainer();
+      restoreLvl3Cloze();
+      renderLvl5Accordion();
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        initQuiz(lvl);
+      }
+    }
+
+    window.onload = function () {
+      initAllTrainersAndQuizzes();
+      updateNavigationUI();
+    };
+  </script>
+</body>
+</html>
